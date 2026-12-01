@@ -121,6 +121,11 @@ name is free on PyPI; a rename is cheap now and gets more expensive with every p
   One gap: the list of defaults that changed in mypy 2.0 could not be read verbatim.
   The mypy configuration uses only options that mypy 2.4.1 accepted, and a planted
   type error was reported as expected.
+- **Network policy of the cloud session.** `arxiv.org`, `export.arxiv.org` and
+  `huggingface.co` are not reachable from it either (checked 2026-12-01). Phase 1
+  needs arXiv for the download script and Phase 2 needs Hugging Face for the models.
+  Before Phase 1, either the environment's allowed hosts are extended or those steps
+  run on the laptop.
 - **Not run on Apple Silicon.** Everything was run on Linux x86-64. The lock file
   contains macOS arm64 wheels for every compiled dependency and the Qdrant image is
   published for arm64, so no problem is expected, but it is untested.
