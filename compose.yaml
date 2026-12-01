@@ -1,0 +1,41 @@
+# Local services for ragcal.
+#
+#   docker compose up --detach --wait    start, and block until healthy
+#   docker compose logs --follow         watch the logs
+#   docker compose down                  stop (data is kept in the named volume)
+#   docker compose down --volumes        stop and delete the stored vectors
+#
+# The API service joins this file in Phase 6.
+
+name: ragcal
+
+services:
+  qdrant:
+    # Pinned, never `latest`: an index built with one version should be read by the
+    # same version. Keep in step with the qdrant-client version in pyproject.toml.
+    image: qdrant/qdrant:v1.20.3
+    ports:
+      # Published on localhost only. Qdrant runs without authentication by default,
+      # so it should not be reachable from the rest of the network.
+      - "127.0.0.1:6333:6333" # REST API, dashboard at http://localhost:6333/dashboard
+      - "127.0.0.1:6334:6334" # gRPC
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    healthcheck:
+      # The image has no curl or wget, so probe the readiness endpoint with bash's
+      # built-in /dev/tcp. Healthy means Qdrant answers "200" on /readyz.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/6333
+          && printf 'GET /readyz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          && grep -q '^HTTP/1.1 200' <&3
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+volumes:
+  qdrant_storage:

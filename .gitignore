@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Tool caches
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Machine-level settings and secrets (see .env.example)
+.env
+
+# Never committed (PLAN.md §3):
+# - papers are fetched by a download script from the manifest;
+# - everything regenerable (parsed corpus, page images, indexes, checkpoints,
+#   caches) is written under artifacts/.
+*.pdf
+artifacts/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

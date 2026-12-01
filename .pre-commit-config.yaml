@@ -1,0 +1,49 @@
+# Checks that run on `git commit`, before the commit is created.
+# Enable once per clone:   uv run pre-commit install
+# Run on every file:       uv run pre-commit run --all-files
+#
+# ruff and mypy run through `uv run`, so the hooks use exactly the versions pinned
+# in uv.lock: the same ones CI uses. One lock file, no second place to bump.
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+
+  - repo: local
+    hooks:
+      - id: no-pdfs
+        name: no PDFs in the repo
+        language: fail
+        entry: "PDFs are never committed (PLAN.md §3): list the paper in the manifest instead."
+        files: '(?i)\.pdf$'
+
+      - id: ruff-check
+        name: ruff check
+        language: system
+        entry: uv run ruff check --fix
+        types_or: [python, pyi]
+        require_serial: true
+
+      - id: ruff-format
+        name: ruff format
+        language: system
+        entry: uv run ruff format
+        types_or: [python, pyi]
+        require_serial: true
+
+      - id: mypy
+        name: mypy
+        language: system
+        entry: uv run mypy
+        types_or: [python, pyi]
+        # Check the whole project (the `files` setting in pyproject.toml), not just
+        # the files in this commit: a change in one module can break another.
+        pass_filenames: false
