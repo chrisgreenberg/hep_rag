@@ -2,6 +2,7 @@
 
 **Current phase:** 0, Scaffold. Built and verified; waiting for review.
 **Branch:** `claude/zealous-dijkstra-9pxs57`
+**Pull request:** https://github.com/chrisgreenberg/hep_rag/pull/1
 **Last updated:** 2026-12-01
 
 ## Phase 0 done-criteria
@@ -11,11 +12,10 @@
 | `uv run pytest` passes locally | met | 40 tests pass (Linux x86-64, Python 3.12) |
 | `uv run pytest` passes in CI | met | 40 tests pass on a GitHub runner (Python 3.12.16); lint and type-check jobs green |
 | `docker compose up` starts the services | met | Qdrant v1.20.3 healthy in about 5 s locally; `/readyz` returns 200, gRPC port open. The CI `services` job repeats this on a clean runner |
-| Pull request opened | **blocked** | The repository was empty, so there is no base branch to open it against. See open question 1 |
+| Pull request opened | met | Pull request 1, against `main`; all four CI jobs green on it |
 
-CI was run with the manual trigger (`workflow_dispatch`). The `pull_request` and
-`push` to `main` triggers have not fired yet, because neither a pull request nor
-`main` exists.
+CI has run green on the manual trigger and on the `pull_request` event. The third
+trigger, a push to `main`, fires for the first time when the pull request is merged.
 
 ## What exists
 
@@ -60,12 +60,13 @@ name is free on PyPI; a rename is cheap now and gets more expensive with every p
 
 ## Open questions for the owner
 
-1. **Base branch and pull request (blocks the PR).** The repository had no commits.
-   The first commit on this branch contains only `PLAN.md`, so that it can serve as
-   `main` and the pull request then shows exactly the Phase 0 changes. Creating `main`
-   needs your permission (this session may only push to its own branch).
-   Side effect to undo: GitHub made `claude/zealous-dijkstra-9pxs57` the default
-   branch, because it was the first branch pushed.
+1. **Default branch (action for you).** The repository started empty, so GitHub made
+   `claude/zealous-dijkstra-9pxs57` the default branch when it was pushed first.
+   `main` now exists (it holds the commit that adds `PLAN.md`, so the pull request
+   shows exactly the Phase 0 changes), but the session cannot change repository
+   settings. Please switch it: *Settings → General → Default branch → `main`*.
+   Do this before merging: with "delete branch on merge" enabled, GitHub refuses to
+   delete a default branch, and new pull requests target the default branch.
 2. **Package name.** Keep `ragcal`?
 3. **CI layout.** Parallel jobs (current) or a chain with `needs:`, as the arrows in
    the plan suggest? The chain saves nothing on a public repository and hides
@@ -113,7 +114,7 @@ name is free on PyPI; a rename is cheap now and gets more expensive with every p
 
 ## Known issues and caveats
 
-- **Default branch.** See open question 1.
+- **Default branch** is still the phase branch. See open question 1.
 - **Documentation sites unreachable.** `docs.astral.sh`, `docs.pytest.org` and
   `mypy.readthedocs.io` are blocked by this session's network policy. Facts were
   taken from the projects' GitHub sources and then confirmed by running the tools.
